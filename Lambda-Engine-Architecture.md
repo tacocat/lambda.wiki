@@ -133,3 +133,56 @@ The `Entity` given to the component definition function has a reference to all c
 For example, `new Entity(new Gravity(), new Renderable())` is a valid entity definition, despite Gravity being added first while depending on Renderable.
 
 ## Systems
+A `GameSystem` represents a focused piece of game logic. The goal of a `GameSystem` is to implement an `update()` method that reads the current state of the game via existing `Components` and determines how those `Components` should change.
+
+Let's look at implement a damage system. The first step is creating a new class that extends `GameSystem`.
+
+```java
+public class Damage extends GameSystem {
+
+    @Override
+    public void update() {
+        // Game logic goes here
+    }
+}
+```
+
+First we must identify the components we intend to work with:
+```java
+public class Health {
+    public static final DataField<Integer> HP = DataField.withDefaultValue(100f);
+    public static final DataField<Integer> MAX_HP = DataField.withDefaultValue(100f);
+}
+
+public class DamageEvent {
+    public static final DataField<Integer> DAMAGE = DataField.withDefaultValue(0);
+    public static final DataField<Component> TARGET = DataField.withDefaultValue(new Component(Health.class));
+}
+```
+
+Whenever a game event happens that results in damage, we can create a `DamageEvent` component that stores the target `Health` component we intend to reduce, and the damage amount. The game logic in our system is simple - for every `DamageEvent` component, reduce the target `Health` component and delete the `DamageEvent`.
+
+The `findAll()` method of `GameSystem` takes a data descriptor class and returns all existing components defined using the given class. The `modify()` and `destroy()` methods help us change components.
+
+Using these methods, we can complete our system:
+```java
+public class Damage extends GameSystem {
+
+    @Override
+    public void update() {
+        findAll(DamageEvent.class).forEach(event -> {
+            // The DamageEvent references the Health component it intends to damage
+            Component health = event.get(DamageEvent.TARGET);
+
+            // Set the health component's HP property to its new value:
+            // the current hp value - the damage stored in the DamageEvent
+            modify(health, Health.HP, health.get(Health.HP) - event.get(DamageEvent.DAMAGE);
+
+            // Clean up the DamageEvent so we don't repeat the damage
+            destroy(event);
+        });
+    }
+}
+```
+
+The `Damage` system isn't tied to a specific entity type or game context. By packaging the system with the `Health` and `DamageEvent` components, we can add health/damage functionality to any game.
