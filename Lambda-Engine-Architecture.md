@@ -162,7 +162,7 @@ public class DamageEvent {
 
 Whenever a game event happens that results in damage, we can create a `DamageEvent` component that stores the target `Health` component we intend to reduce, and the damage amount. The game logic in our system is simple - for every `DamageEvent` component, reduce the target `Health` component and delete the `DamageEvent`.
 
-The `findAll()` method of `GameSystem` takes a data descriptor class and returns all existing components defined using the given class. The `modify()` and `destroy()` methods help us change components.
+The `findAll()` method of `GameSystem` takes a data descriptor class and returns all existing components defined using the given class. The `set()` and `destroy()` methods help us change components.
 
 Using these methods, we can complete our system:
 ```java
@@ -176,7 +176,7 @@ public class Damage extends GameSystem {
 
             // Set the health component's HP property to its new value:
             // the current hp value - the damage stored in the DamageEvent
-            modify(health, Health.HP, health.get(Health.HP) - event.get(DamageEvent.DAMAGE);
+            set(health, Health.HP, health.get(Health.HP) - event.get(DamageEvent.DAMAGE);
 
             // Clean up the DamageEvent so we don't repeat the damage
             destroy(event);
